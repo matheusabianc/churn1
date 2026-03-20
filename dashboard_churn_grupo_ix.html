@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard de Churn — Grupo IX</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --amarelo: #F9B000;
+  --roxo: #652581;
+  --roxo-light: #8B35AD;
+  --roxo-dark: #3D1550;
+  --preto: #0A0A0A;
+  --cinza-escuro: #111827;
+  --cinza-medio: #1F2937;
+  --cinza-claro: #374151;
+  --texto: #F9FAFB;
+  --texto-sec: #9CA3AF;
+  --borda: rgba(249,176,0,0.15);
+  --verm: #E24B4A;
+  --verm-l: rgba(226,75,74,0.12);
+  --amber: #EF9F27;
+  --amber-l: rgba(239,159,39,0.12);
+  --verde: #1D9E75;
+  --verde-l: rgba(29,158,117,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--preto);
+  color: var(--texto);
+  min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+  background: var(--cinza-escuro);
+  border-bottom: 1px solid var(--borda);
+  padding: 0 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+}
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-mark {
+  width: 32px; height: 32px;
+  background: var(--amarelo);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-mark svg { width: 18px; height: 18px; }
+.header-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--texto);
+  letter-spacing: -.3px;
+}
+.header-title span { color: var(--amarelo); }
+.header-meta {
+  font-size: 12px;
+  color: var(--texto-sec);
+}
+
+/* NAV TABS */
+.nav {
+  background: var(--cinza-escuro);
+  border-bottom: 1px solid var(--borda);
+  padding: 0 2rem;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+.nav-tab {
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: 14px 20px;
+  cursor: pointer;
+  color: var(--texto-sec);
+  border-bottom: 2px solid transparent;
+  transition: all .2s;
+  white-space: nowrap;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+.nav-tab:hover { color: var(--amarelo); }
+.nav-tab.active { color: var(--amarelo); border-bottom-color: var(--amarelo); }
+
+/* MAIN */
+.main { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+.panel { display: none; animation: fadeIn .25s ease; }
+.panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* SECTION TITLE */
+.sec {
+  font-family: 'Syne', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--texto-sec);
+  margin-bottom: 1rem;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--borda);
+}
+.sec-wrap { margin-bottom: 2rem; }
+
+/* KPI GRID */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.kpi {
+  background: var(--cinza-medio);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.kpi::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.kpi.r::after { background: var(--verm); }
+.kpi.a::after { background: var(--amber); }
+.kpi.g::after { background: var(--verde); }
+.kpi.y::after { background: var(--amarelo); }
+.kpi.p::after { background: var(--roxo-light); }
+.kpi-label { font-size: 11px; color: var(--texto-sec); margin-bottom: 6px; }
+.kpi-val { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; }
+.kpi.r .kpi-val { color: var(--verm); }
+.kpi.a .kpi-val { color: var(--amber); }
+.kpi.g .kpi-val { color: var(--verde); }
+.kpi.y .kpi-val { color: var(--amarelo); }
+.kpi.p .kpi-val { color: var(--roxo-light); }
+.kpi-sub { font-size: 11px; color: var(--texto-sec); margin-top: 4px; }
+
+/* BARRA */
+.barra-row { margin-bottom: 12px; }
+.barra-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.barra-nome { font-size: 12px; color: var(--texto); font-weight: 500; }
+.barra-val { font-size: 12px; font-weight: 600; }
+.barra-bg { background: var(--cinza-claro); border-radius: 20px; height: 6px; overflow: hidden; }
+.barra-fill { height: 100%; border-radius: 20px; transition: width .6s ease; }
+
+/* CLIENTE CARD */
+.cliente-card {
+  background: var(--cinza-medio);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 10px;
+  transition: border-color .2s;
+}
+.cliente-card:hover { border-color: rgba(249,176,0,0.4); }
+.c-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.c-nome { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; }
+.c-meta { font-size: 11px; color: var(--texto-sec); margin-top: 2px; }
+.c-right { display: flex; align-items: center; gap: 10px; }
+.c-fee { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; }
+.pill {
+  font-size: 9px; font-weight: 700;
+  padding: 3px 10px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: .05em;
+  white-space: nowrap;
+}
+.pill-ap { background: var(--verm-l); color: var(--verm); border: 1px solid rgba(226,75,74,.3); }
+.pill-risco { background: rgba(239,159,39,.15); color: var(--amber); border: 1px solid rgba(239,159,39,.3); }
+.pill-alerta { background: rgba(249,176,0,.1); color: var(--amarelo); border: 1px solid rgba(249,176,0,.3); }
+
+.c-nums {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--borda);
+}
+.c-num {
+  padding: 10px 14px;
+  border-right: 1px solid var(--borda);
+  text-align: center;
+}
+.c-num:last-child { border-right: none; }
+.c-num-l { font-size: 9px; color: var(--texto-sec); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+.c-num-v { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
+
+.c-diag {
+  padding: 10px 18px;
+  border-top: 1px solid var(--borda);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--texto-sec);
+  border-left: 3px solid transparent;
+}
+.c-diag.ap { border-left-color: var(--verm); background: var(--verm-l); color: #FCA5A5; }
+.c-diag.risco { border-left-color: var(--amber); background: var(--amber-l); color: #FCD34D; }
+.c-diag.alerta { border-left-color: var(--amarelo); background: rgba(249,176,0,.06); color: #FDE68A; }
+
+/* TABLE */
+.table-wrap {
+  background: var(--cinza-medio);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  overflow: hidden;
+}
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th {
+  font-family: 'Syne', sans-serif;
+  font-size: 9px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .07em;
+  padding: 10px 12px;
+  color: var(--texto-sec);
+  border-bottom: 1px solid var(--borda);
+  text-align: left;
+  background: var(--cinza-escuro);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--borda);
+  color: var(--texto);
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+.td-nome { font-weight: 500; }
+.td-total td { background: var(--cinza-escuro) !important; font-weight: 700; }
+
+/* ALERTA BOX */
+.alerta-box {
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 1.5rem;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.alerta-box.amber { background: var(--amber-l); border-left: 3px solid var(--amber); color: #FCD34D; }
+.alerta-box.roxo { background: rgba(101,37,129,.15); border-left: 3px solid var(--roxo-light); color: #C084FC; }
+
+/* APRENDIZADO */
+.ap-card {
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 1.8;
+  border-left: 3px solid;
+}
+.ap-card.verm { background: var(--verm-l); border-color: var(--verm); color: #FCA5A5; }
+.ap-card.amber { background: var(--amber-l); border-color: var(--amber); color: #FCD34D; }
+.ap-card.verde { background: var(--verde-l); border-color: var(--verde); color: #6EE7B7; }
+.ap-card b { font-weight: 500; }
+
+/* CAUSA GRID */
+.causa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+.causa-card {
+  background: var(--cinza-medio);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 16px;
+}
+.causa-titulo { font-size: 11px; font-weight: 500; margin-bottom: 6px; }
+.causa-count { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+.causa-clientes { font-size: 11px; color: var(--texto-sec); line-height: 1.6; margin-bottom: 8px; }
+.causa-receita { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; padding-top: 8px; border-top: 1px solid var(--borda); }
+
+/* TOTAL BOX */
+.total-box {
+  background: linear-gradient(135deg, var(--roxo-dark), var(--cinza-escuro));
+  border: 1px solid rgba(101,37,129,.4);
+  border-radius: 12px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-top: 1.5rem;
+}
+.total-item-l { font-size: 11px; color: rgba(249,176,0,.7); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 5px; }
+.total-item-v { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--amarelo); }
+.total-item-s { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 3px; }
+
+/* FOOTER */
+.footer {
+  text-align: center;
+  padding: 2rem;
+  font-size: 11px;
+  color: var(--texto-sec);
+  border-top: 1px solid var(--borda);
+  margin-top: 2rem;
+}
+.footer span { color: var(--amarelo); }
+
+@media (max-width: 640px) {
+  .main { padding: 1rem; }
+  .header { padding: 0 1rem; }
+  .nav { padding: 0 1rem; }
+  .c-nums { grid-template-columns: repeat(2,1fr); }
+  .c-nums .c-num:nth-child(2) { border-right: none; }
+  .c-nums .c-num:nth-child(3) { border-top: 1px solid var(--borda); grid-column: span 2; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 18 18" fill="none">
+        <rect x="1" y="1" width="7" height="7" rx="1.5" fill="#0A0A0A"/>
+        <rect x="10" y="1" width="7" height="7" rx="1.5" fill="#0A0A0A"/>
+        <rect x="1" y="10" width="7" height="7" rx="1.5" fill="#0A0A0A"/>
+        <rect x="10" y="10" width="7" height="7" rx="1.5" fill="#0A0A0A"/>
+      </svg>
+    </div>
+    <span class="header-title">Dashboard de Churn — <span>Grupo IX</span></span>
+  </div>
+  <span class="header-meta">Março 2026 · Matheus Biancalana · CS</span>
+</header>
+
+<nav class="nav">
+  <button class="nav-tab active" onclick="sw('visao',this)">Visão Geral</button>
+  <button class="nav-tab" onclick="sw('ativos',this)">Clientes Ativos</button>
+  <button class="nav-tab" onclick="sw('historico',this)">Histórico 2026</button>
+</nav>
+
+<main class="main">
+
+<!-- VISÃO GERAL -->
+<div id="visao" class="panel active">
+  <div class="sec-wrap">
+    <div class="sec">Resumo Executivo</div>
+    <div class="kpi-grid" id="kpis-visao"></div>
+  </div>
+  <div class="sec-wrap">
+    <div class="sec">Exposição por Cliente — Churn Potencial</div>
+    <div id="barras-visao"></div>
+  </div>
+  <div class="sec-wrap">
+    <div class="sec">Distribuição por Status</div>
+    <div class="kpi-grid" id="kpis-status"></div>
+  </div>
+  <div class="total-box" id="total-box"></div>
+</div>
+
+<!-- CLIENTES ATIVOS -->
+<div id="ativos" class="panel">
+  <div class="sec-wrap">
+    <div class="sec">Aviso Prévio — Saída Confirmada</div>
+    <div id="cards-ap"></div>
+  </div>
+  <div class="sec-wrap">
+    <div class="sec">Em Risco — Ação Necessária</div>
+    <div id="cards-risco"></div>
+  </div>
+  <div class="sec-wrap">
+    <div class="sec">Em Alerta — Monitoramento Proativo</div>
+    <div id="cards-alerta"></div>
+  </div>
+</div>
+
+<!-- HISTÓRICO -->
+<div id="historico" class="panel">
+  <div class="sec-wrap">
+    <div class="sec">Churns Realizados em 2026</div>
+    <div class="table-wrap" id="tabela-hist"></div>
+    <div class="kpi-grid" style="margin-top:1rem" id="kpis-hist"></div>
+  </div>
+  <div class="sec-wrap">
+    <div class="sec">Causa Raiz</div>
+    <div class="causa-grid" id="causas"></div>
+    <div class="sec" style="margin-top:1rem">Receita Perdida por Causa</div>
+    <div id="barras-causa"></div>
+  </div>
+  <div class="sec-wrap">
+    <div class="sec">Aprendizados</div>
+    <div id="aprendizados"></div>
+  </div>
+  <div class="alerta-box amber">
+    <b>Padrão de fevereiro:</b> 5 dos 7 churns aconteceram em fevereiro/2026. Os avisos foram dados em dezembro/2025 — período em que o processo de CS ainda não estava estruturado. Com o Radar CS e health score ativos, esses sinais seriam identificados em outubro/novembro.
+  </div>
+</div>
+
+</main>
+
+<footer class="footer">
+  <span>Grupo IX</span> · Dashboard de Churn · Março 2026 · Matheus Biancalana · CS<br>
+  <span style="color:var(--roxo-light)">#652581</span> &nbsp;·&nbsp; <span style="color:var(--amarelo)">#F9B000</span>
+</footer>
+
+<script>
+const fmt = n => 'R$ ' + Math.round(n).toLocaleString('pt-BR')
+const pct = n => Math.round(n*10)/10 + '%'
+
+function sw(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'))
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'))
+  document.getElementById(id).classList.add('active')
+  btn.classList.add('active')
+}
+
+const CLIENTES = [
+  {nome:'CAVS Farmácia', status:'ap', inicio:'jan/26', fim:'dez/26', fee:2933, meses_rest:9,
+   causa:'Inadimplência + aviso prévio', acao:'Aguardando resposta quando solicitação de aviso prévio.', inad:5866},
+  {nome:'Fábrica 11 (Hostix)', status:'ap', inicio:'out/25', fim:'set/26', fee:2093, meses_rest:4,
+   causa:'E-commerce não entregue', acao:'Pressionar operação pela entrega com prazo definido. Satisfeito com tráfego pago.', inad:0},
+  {nome:'Wenner', status:'ap', inicio:'out/25', fim:'set/26', fee:3697, meses_rest:4,
+   causa:'Zero resultado — fora do ICP', acao:'Conduzir saída digna. Documentar no ICP negativo. Não tentar reter.', inad:0},
+  {nome:'AG Power', status:'risco', inicio:'set/25', fim:'ago/26', fee:13300, meses_rest:5,
+   causa:'Múltiplas BUs — saúde variada por contrato', acao:'Mapear health score por BU. Maior exposição da carteira: R$ 66.500.', inad:0},
+  {nome:'NexioTrim', status:'risco', inicio:'jan/26', fim:'dez/26', fee:8575, meses_rest:9,
+   causa:'E-commerce não entregue (40 dias úteis vencidos)', acao:'Reunião de crise esta semana com decisor + entrega parcial urgente. Risco: cancelaria TODOS os contratos.', inad:0},
+  {nome:'Roma Fitness', status:'risco', inicio:'set/25', fim:'ago/26', fee:3352, meses_rest:5,
+   causa:'30 dias sem anúncios em fev/26. Histórico de cancelamento.', acao:'Plano 60 dias com checkpoint semanal. Apresentar causa dos 30 dias parados.', inad:0},
+  {nome:'Sonifarma', status:'alerta', inicio:'ago/25', fim:'jul/26', fee:3562, meses_rest:4,
+   causa:'Pedido de mais proatividade e análises estratégicas', acao:'Antecipar análise estratégica + proposta de upsell antes que ela peça.', inad:0},
+  {nome:'Avya', status:'alerta', inicio:'nov/25', fim:'out/26', fee:3352, meses_rest:7,
+   causa:'Em observação — dados insuficientes', acao:'Coletar health score. Identificar champion e decisor.', inad:0},
+  {nome:'C7', status:'alerta', inicio:'out/25', fim:'set/26', fee:3562, meses_rest:6,
+   causa:'Em observação — dados insuficientes', acao:'Coletar health score. Identificar champion e decisor.', inad:0},
+]
+
+const HIST = [
+  {nome:'Vitality Nutrition', entrada:'set/25', saida:'fev/26', fee:5200, mp:5, mperd:7, rec:36400, causa:'Financeiro'},
+  {nome:'Farmácia Moderna', entrada:'ago/25', saida:'fev/26', fee:5825, mp:6, mperd:6, rec:34950, causa:'Falta resultado'},
+  {nome:'Pró-formula', entrada:'out/25', saida:'fev/26', fee:3558, mp:4, mperd:8, rec:28467, causa:'Financeiro'},
+  {nome:'Essência Única', entrada:'ago/25', saida:'fev/26', fee:3558, mp:6, mperd:6, rec:21350, causa:'Falta resultado'},
+  {nome:'Veller Supplements', entrada:'set/25', saida:'mar/26', fee:3350, mp:6, mperd:6, rec:20100, causa:'Externo'},
+  {nome:'Sterna Café', entrada:'jul/25', saida:'fev/26', fee:3142, mp:7, mperd:5, rec:15708, causa:'Financeiro'},
+  {nome:'Central Caçambas', entrada:'fev/25', saida:'jan/26', fee:4500, mp:11, mperd:1, rec:4500, causa:'Financeiro*'},
+]
+
+const STATUS_LABEL = {ap:'Aviso Prévio', risco:'Risco', alerta:'Alerta'}
+const STATUS_COR = {ap:'var(--verm)', risco:'var(--amber)', alerta:'var(--amarelo)'}
+const PILL_CLASS = {ap:'pill-ap', risco:'pill-risco', alerta:'pill-alerta'}
+const DIAG_CLASS = {ap:'ap', risco:'risco', alerta:'alerta'}
+
+const churn = c => c.fee * c.meses_rest
+
+function renderVisao() {
+  const ap = CLIENTES.filter(c=>c.status==='ap')
+  const risco = CLIENTES.filter(c=>c.status==='risco')
+  const alerta = CLIENTES.filter(c=>c.status==='alerta')
+  const total_ap = ap.reduce((s,c)=>s+churn(c),0)
+  const total_risco = risco.reduce((s,c)=>s+churn(c),0)
+  const total_alerta = alerta.reduce((s,c)=>s+churn(c),0)
+  const total_hist = HIST.reduce((s,h)=>s+h.rec,0)
+  const total_pot = total_ap+total_risco+total_alerta
+  const exposicao = total_hist+total_pot
+
+  document.getElementById('kpis-visao').innerHTML = [
+    ['Churn Realizado 2026', fmt(total_hist), '7 clientes · jan–mar', 'r'],
+    ['Churn Potencial', fmt(total_pot), '9 clientes monitorados', 'a'],
+    ['Exposição Total', fmt(exposicao), 'realizado + potencial', 'p'],
+    ['Fee Mensal em Risco', fmt(CLIENTES.reduce((s,c)=>s+c.fee,0)), '9 contas ativas', 'r'],
+    ['Meta Anual', 'R$ 6.000.000', 'exposição = '+pct(exposicao/6000000*100), 'y'],
+    ['Meta Segura', pct(100-exposicao/6000000*100), 'se riscos contidos', 'g'],
+  ].map(([l,v,s,t])=>`<div class="kpi ${t}"><div class="kpi-label">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${s}</div></div>`).join('')
+
+  const sorted = [...CLIENTES].sort((a,b)=>churn(b)-churn(a))
+  const max_val = churn(sorted[0])
+  document.getElementById('barras-visao').innerHTML = sorted.map(c=>{
+    const val = churn(c)
+    const w = Math.round(val/max_val*100)
+    const cor = STATUS_COR[c.status]
+    return `<div class="barra-row">
+      <div class="barra-info">
+        <span class="barra-nome">${c.nome} <span style="font-size:10px;color:var(--texto-sec);font-weight:400">${STATUS_LABEL[c.status]}</span></span>
+        <span class="barra-val" style="color:${cor}">${fmt(val)}</span>
+      </div>
+      <div class="barra-bg"><div class="barra-fill" style="width:${w}%;background:${cor}"></div></div>
+    </div>`
+  }).join('')
+
+  document.getElementById('kpis-status').innerHTML = [
+    ['Aviso Prévio', ap.length+' clientes', fmt(total_ap)+' potencial', 'r'],
+    ['Em Risco', risco.length+' clientes', fmt(total_risco)+' potencial', 'a'],
+    ['Em Alerta', alerta.length+' clientes', fmt(total_alerta)+' potencial', 'y'],
+    ['Inadimplência CAVS', fmt(5866), 'em aberto agora', 'p'],
+  ].map(([l,v,s,t])=>`<div class="kpi ${t}"><div class="kpi-label">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${s}</div></div>`).join('')
+
+  document.getElementById('total-box').innerHTML = [
+    ['Churn Realizado', fmt(total_hist), '7 clientes jan–mar'],
+    ['Churn Potencial', fmt(total_pot), '9 contas em risco'],
+    ['Exposição Total', fmt(exposicao), 'realizado + potencial'],
+    ['Impacto Meta', pct(exposicao/6000000*100), 'sobre R$ 6.000.000'],
+  ].map(([l,v,s])=>`<div><div class="total-item-l">${l}</div><div class="total-item-v">${v}</div><div class="total-item-s">${s}</div></div>`).join('')
+}
+
+function renderCard(c) {
+  const val = churn(c)
+  const inad_val = c.inad>0 ? fmt(c.inad) : c.status==='ap' ? fmt(c.fee*2) : '—'
+  const inad_cor = c.inad>0 ? 'var(--roxo-light)' : c.status==='ap' ? 'var(--verde)' : 'var(--texto-sec)'
+  const inad_label = c.inad>0 ? 'Inadimplência' : c.status==='ap' ? 'AP garantido' : '—'
+
+  return `<div class="cliente-card">
+    <div class="c-head">
+      <div>
+        <div class="c-nome">${c.nome}</div>
+        <div class="c-meta">${c.inicio} → ${c.fim} · ${c.causa}</div>
+      </div>
+      <div class="c-right">
+        <span class="pill ${PILL_CLASS[c.status]}">${STATUS_LABEL[c.status]}</span>
+        <span class="c-fee" style="color:${STATUS_COR[c.status]}">${fmt(c.fee)}/mês</span>
+      </div>
+    </div>
+    <div class="c-nums">
+      <div class="c-num">
+        <div class="c-num-l">Churn potencial</div>
+        <div class="c-num-v" style="color:var(--verm)">${fmt(val)}</div>
+      </div>
+      <div class="c-num">
+        <div class="c-num-l">Meses restantes</div>
+        <div class="c-num-v" style="color:var(--amarelo)">${c.meses_rest} meses</div>
+      </div>
+      <div class="c-num">
+        <div class="c-num-l">${inad_label}</div>
+        <div class="c-num-v" style="color:${inad_cor}">${inad_val}</div>
+      </div>
+    </div>
+    <div class="c-diag ${DIAG_CLASS[c.status]}">${c.acao}</div>
+  </div>`
+}
+
+function renderAtivos() {
+  document.getElementById('cards-ap').innerHTML = CLIENTES.filter(c=>c.status==='ap').map(renderCard).join('')
+  document.getElementById('cards-risco').innerHTML = CLIENTES.filter(c=>c.status==='risco').map(renderCard).join('')
+  document.getElementById('cards-alerta').innerHTML = CLIENTES.filter(c=>c.status==='alerta').map(renderCard).join('')
+}
+
+function renderHistorico() {
+  const causa_cores = {'Financeiro':'var(--roxo-light)','Financeiro*':'var(--roxo-light)','Falta resultado':'var(--verm)','Externo':'var(--verde)'}
+  const total_hist = HIST.reduce((s,h)=>s+h.rec,0)
+
+  document.getElementById('tabela-hist').innerHTML = `<table>
+    <thead><tr>
+      <th>Cliente</th><th>Entrada</th><th>Saída</th>
+      <th>Fee/mês</th><th>M. Pagos</th><th>M. Perdidos</th>
+      <th>Rec. Perdida</th><th>Causa</th>
+    </tr></thead>
+    <tbody>
+      ${HIST.map(h=>`<tr>
+        <td class="td-nome">${h.nome}</td>
+        <td>${h.entrada}</td><td>${h.saida}</td>
+        <td>${fmt(h.fee)}</td>
+        <td style="text-align:center">${h.mp}</td>
+        <td style="text-align:center">${h.mperd}</td>
+        <td style="color:var(--verm);font-weight:600">${fmt(h.rec)}</td>
+        <td style="color:${causa_cores[h.causa]||'var(--texto-sec)'};font-weight:500">${h.causa}</td>
+      </tr>`).join('')}
+      <tr class="td-total">
+        <td colspan="6" style="font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.05em">TOTAL</td>
+        <td style="color:var(--amarelo);font-family:'Syne',sans-serif;font-size:15px">${fmt(total_hist)}</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>`
+
+  document.getElementById('kpis-hist').innerHTML = [
+    ['Clientes Churned', '7', 'jan–mar 2026', 'r'],
+    ['Fee Mensal Perdido', fmt(HIST.reduce((s,h)=>s+h.fee,0)), 'deixou de entrar/mês', 'r'],
+    ['Receita Não Realizada', fmt(total_hist), 'meses restantes perdidos', 'r'],
+    ['Churns Evitáveis', '2 parciais', 'Moderna + Essência Única', 'a'],
+  ].map(([l,v,s,t])=>`<div class="kpi ${t}"><div class="kpi-label">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${s}</div></div>`).join('')
+
+  const causas_agg = {}
+  HIST.forEach(h => {
+    const k = h.causa.replace('*','')
+    causas_agg[k] = (causas_agg[k]||0) + h.rec
+  })
+
+  document.getElementById('causas').innerHTML = Object.entries(causas_agg)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([nome,val])=>{
+      const cor = causa_cores[nome]||'var(--texto-sec)'
+      const clientes = {
+        'Financeiro':'Vitality · Pró-formula\nSterna · Central Caçambas',
+        'Falta resultado':'Farmácia Moderna\nEssência Única',
+        'Externo':'Veller Supplements'
+      }[nome]||''
+      return `<div class="causa-card" style="border-top:2px solid ${cor}">
+        <div class="causa-titulo" style="color:${cor}">${nome}</div>
+        <div class="causa-count" style="color:${cor}">${HIST.filter(h=>h.causa.replace('*','')==nome).length}</div>
+        <div class="causa-clientes">${clientes}</div>
+        <div class="causa-receita" style="color:${cor}">${fmt(val)} · ${pct(val/total_hist*100)}</div>
+      </div>`
+    }).join('')
+
+  const max_causa = Math.max(...Object.values(causas_agg))
+  document.getElementById('barras-causa').innerHTML = Object.entries(causas_agg)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([nome,val])=>{
+      const w = Math.round(val/max_causa*100)
+      const cor = causa_cores[nome]||'var(--texto-sec)'
+      return `<div class="barra-row">
+        <div class="barra-info">
+          <span class="barra-nome">${nome}</span>
+          <span class="barra-val" style="color:${cor}">${fmt(val)} · ${pct(val/total_hist*100)}</span>
+        </div>
+        <div class="barra-bg"><div class="barra-fill" style="width:${w}%;background:${cor}"></div></div>
+      </div>`
+    }).join('')
+
+  document.getElementById('aprendizados').innerHTML = [
+    ['verm','Falta de resultado — Moderna + Essência Única',
+     'Ambos os donos não compartilhavam dados nem tinham noção de gestão. Sem métricas do negócio, é impossível provar ROI. <b>Ação futura:</b> exigir acesso a pelo menos uma métrica de resultado no onboarding.'],
+    ['amber','Financeiro — Vitality, Pró-formula, Sterna, Central Caçambas',
+     'Vitality: golpe financeiro. Pró-formula: fluxo de caixa frágil desde o início. Sterna: break-even de R$ 70k raramente atingido por limitações de localização. Central: dados de faturamento contradiziam a alegação. <b>Ação futura:</b> monitorar adimplência mensalmente e incluir viabilidade financeira no processo comercial.'],
+    ['verde','Causa externa — Veller | Desonestidade velada — Central Caçambas',
+     'Veller foi decisão empresarial legítima. Central tinha ROAS excelente — alegação sem respaldo nos dados. <b>Ação futura:</b> documentar ambos no ICP negativo da agência.'],
+  ].map(([t,titulo,texto])=>`<div class="ap-card ${t}"><b>${titulo}</b><br><br>${texto}</div>`).join('')
+}
+
+renderVisao()
+renderAtivos()
+renderHistorico()
+</script>
+</body>
+</html>
